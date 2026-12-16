@@ -208,6 +208,39 @@
       }
     }
 
+    // Promoções: só aparecem (seção e item do menu) com a seção ligada e
+    // pelo menos uma promoção visível com título — nunca uma seção vazia.
+    if ($('promocoes')) {
+      var PM = S.promocoes || {};
+      var promos = PM.visivel === true
+        ? (PM.itens || []).filter(function (x) { return x && x.visivel !== false && String(x.titulo || '').trim(); })
+        : [];
+      $('promocoes').hidden = !promos.length;
+      document.querySelectorAll('a[href="#promocoes"].nav-link, a[href="#promocoes"].mobile-nav-link').forEach(function (l) { l.hidden = !promos.length; });
+      if (promos.length) {
+        if (PM.titulo) $('promoTitle').innerHTML = fmt(PM.titulo);
+        $('promoSub').innerHTML = fmt(PM.subtitulo || '');
+        $('promoSub').hidden = !PM.subtitulo;
+        var gp = GRADS[0];
+        $('promoGrid').style.setProperty('--n', Math.min(4, promos.length));
+        $('promoGrid').style.setProperty('--n-cel', Math.min(2, promos.length));
+        $('promoGrid').innerHTML = promos.map(function (x, i) {
+          var msg = 'Olá! Tenho interesse na promoção: ' + x.titulo + '.';
+          var arte = x.foto
+            ? '<img src="' + esc(x.foto) + '" alt="' + esc(x.titulo) + '" loading="lazy">'
+            : '<span class="svc-ico">' + icone('estrela', 0.8) + '</span>';
+          return '<article class="svc-card" style="--g1:' + gp[0] + ';--g2:' + gp[1] + ';--i:' + i + '">' +
+            '<div class="svc-art' + (x.foto ? ' has-photo' : '') + '">' + arte + '</div>' +
+            '<div class="svc-info"><span class="svc-area">Promoção</span>' +
+            '<h5>' + fmt(x.titulo) + '</h5>' +
+            (x.destaque ? '<span class="pc-price">' + esc(x.destaque) + '</span>' : '') +
+            (x.texto ? '<p>' + fmt(x.texto) + '</p>' : '') +
+            (x.validade ? '<p><em>' + esc(x.validade) + '</em></p>' : '') +
+            '<a href="' + wa(msg) + '" target="_blank" rel="noopener" class="svc-link">' + esc(x.botao || 'Quero aproveitar') + ' →</a></div></article>';
+        }).join('');
+      }
+    }
+
     // Botão flutuante de lançamentos das joias
     if ((S.joias || {}).botao !== false) botaoLancamentos(selecionarJoias());
 

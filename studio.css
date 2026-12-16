@@ -1617,6 +1617,16 @@ button:focus-visible {
 /* Catálogo de serviços: só as abas de filtro e o quadro da área, sem os cartões */
 .svc-grid { display: none; }
 .svc-pane-head { margin-bottom: 0; }
+/* Promoções: os mesmos cartões dos serviços (.svc-card), que aqui continuam à
+   mostra; com poucas promoções ficam centralizados, como os produtos. */
+.promo-section .svc-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 4), minmax(0, 283px));
+  justify-content: center;
+}
+@media (max-width: 760px) {
+  .promo-section .svc-grid { grid-template-columns: repeat(var(--n-cel, 2), minmax(0, 1fr)); }
+}
 /* Quadro da área também oculto: fica só a barra de abas */
 #svcPanes { display: none; }
 #svcCatalog .cat-tabs { margin-bottom: 0; }

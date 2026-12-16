@@ -147,6 +147,25 @@
                 <section class="admin-section">
                     <div class="admin-section-head">
                         <div>
+                            <h2>Promoções</h2>
+                            <p>Fica no site logo depois da Depilação a Laser, com cartões iguais aos dos serviços e um botão que abre o WhatsApp com o nome da promoção. Só aparece com <strong>Mostrar no site</strong> ligado e pelo menos uma promoção ligada.</p>
+                            <p class="switch-row-inline" id="stPromoNota"></p>
+                        </div>
+                        <label class="switch-row"><span>Mostrar no site</span><span class="switch"><input type="checkbox" id="stPromoOn" data-k="promocoes.visivel" data-t="bool"><span class="slider"></span></span></label>
+                    </div>
+                    <div class="admin-config">
+                        <div class="config-grid">
+                            <div class="config-field"><label for="stPrTit">Título da seção <small>(*itálico* se quiser)</small></label><input type="text" id="stPrTit" data-k="promocoes.titulo"></div>
+                            <div class="config-field"><label for="stPrSub">Subtítulo da seção <small>(opcional)</small></label><input type="text" id="stPrSub" data-k="promocoes.subtitulo"></div>
+                        </div>
+                    </div>
+                    <div class="area-list" id="stPromos"></div>
+                    <div class="token-row"><button type="button" class="btn btn-gold" id="stAddPromo">＋ Adicionar promoção</button></div>
+                </section>
+
+                <section class="admin-section">
+                    <div class="admin-section-head">
+                        <div>
                             <h2>Produtos do Studio</h2>
                             <p>Maquiagem, skincare e cabelo, cada categoria numa aba do site. O botão do produto abre o WhatsApp com o nome dele.</p>
                         </div>
