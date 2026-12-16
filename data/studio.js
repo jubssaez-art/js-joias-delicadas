@@ -167,6 +167,22 @@ window.STUDIO = {
     "areas": ["Axilas", "Virilha", "Pernas", "Meia perna", "Braços", "Antebraços", "Buço", "Queixo", "Rosto", "Linha abdominal", "Abdômen", "Costas", "Tórax", "Glúteos", "Outras regiões"],
     "mensagem": "Olá! Gostaria de agendar uma avaliação para depilação a laser."
   },
+  "promocoes": {
+    "visivel": false,
+    "titulo": "*Promoções* do Studio",
+    "subtitulo": "Condições especiais por tempo limitado. Fale com a gente no WhatsApp para aproveitar.",
+    "itens": [
+      {
+        "titulo": "MODELO — troque pelo nome da promoção",
+        "texto": "Exemplo só para mostrar o formato no painel. Escreva aqui o que está incluso e as regras da promoção.",
+        "destaque": "",
+        "validade": "",
+        "foto": "",
+        "botao": "Quero aproveitar",
+        "visivel": false
+      }
+    ]
+  },
   "catalogoServicos": {
     "titulo": "Catálogo de *serviços*",
     "subtitulo": "Escolha a área e veja tudo o que fazemos. O valor é passado no atendimento, conforme avaliação."

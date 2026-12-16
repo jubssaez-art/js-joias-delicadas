@@ -49,6 +49,7 @@
                 <a href="#studio" class="nav-link">Quem somos</a>
                 <a href="#servicos" class="nav-link">Serviços</a>
                 <a href="#laser" class="nav-link">Depilação a Laser</a>
+                <a href="#promocoes" class="nav-link" hidden>Promoções</a>
                 <a href="#produtos" class="nav-link">Produtos</a>
                 <a href="#contato" class="nav-link">Contato</a>
             </nav>
@@ -70,6 +71,7 @@
             <a href="#studio" class="mobile-nav-link">Quem somos</a>
             <a href="#servicos" class="mobile-nav-link">Serviços</a>
             <a href="#laser" class="mobile-nav-link">Depilação a Laser</a>
+            <a href="#promocoes" class="mobile-nav-link" hidden>Promoções</a>
             <a href="#produtos" class="mobile-nav-link">Produtos</a>
             <a href="#contato" class="mobile-nav-link">Contato</a>
         </nav>
@@ -274,6 +276,19 @@
                     </ul>
                 </div>
             </div>
+        </div>
+    </section>
+
+    <!-- PROMOÇÕES: montadas pelo painel. Começa escondida e só aparece (com o
+         item do menu) quando a seção está ligada e há promoção visível. -->
+    <section class="services-section promo-section" id="promocoes" hidden>
+        <div class="container">
+            <div class="section-head reveal">
+                <div class="section-label">Promoções</div>
+                <h2 class="section-title" id="promoTitle"><em>Promoções</em> do Studio</h2>
+                <p class="section-subtitle" id="promoSub"></p>
+            </div>
+            <div class="svc-grid" id="promoGrid"></div>
         </div>
     </section>
 

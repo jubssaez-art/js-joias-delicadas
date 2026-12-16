@@ -56,6 +56,9 @@
     { id: 'cabelo', nome: 'Cabelo', visivel: true }
   ];
   edits.produtos.itens = edits.produtos.itens || [];
+  edits.promocoes = edits.promocoes || { visivel: false, titulo: '*Promoções* do Studio', subtitulo: '' };
+  if (typeof edits.promocoes.visivel !== 'boolean') edits.promocoes.visivel = false;
+  edits.promocoes.itens = edits.promocoes.itens || [];
 
   const abertas = new Set();   // áreas com o editor aberto
 
@@ -349,6 +352,127 @@
     if (ult) { ult.scrollIntoView({ behavior: 'smooth', block: 'center' }); const n = ult.querySelector('[data-pk="nome"]'); if (n) n.focus(); }
     status('✦ Produto adicionado no fim da lista — escolha a foto, preencha e depois salve a prévia ou publique.', 'ok');
   });
+  // ===== PROMOÇÕES =====
+  const promosAbertas = new Set();   // promoções com o editor aberto (pelo próprio objeto)
+  const CAMPOS_PROMO = [
+    { k: 'titulo', rotulo: 'Nome da promoção <small>(*itálico* se quiser)</small>', meio: true },
+    { k: 'destaque', rotulo: 'Preço ou condição em destaque <small>(ex.: R$ 99,90 · 20% off · 3 por 2)</small>', meio: true },
+    { k: 'texto', rotulo: 'O que está incluso e as regras', tipo: 'area', linhas: 3 },
+    { k: 'validade', rotulo: 'Validade <small>(opcional — ex.: Até 31 de janeiro)</small>', meio: true },
+    { k: 'botao', rotulo: 'Texto do botão <small>(abre o WhatsApp com o nome da promoção)</small>', meio: true }
+  ];
+
+  function renderPromos() {
+    const box = $('stPromos');
+    const itens = edits.promocoes.itens;
+    const n = itens.length;
+    box.innerHTML = n ? itens.map((x, i) => {
+      const aberta = promosAbertas.has(x);
+      return `
+      <div class="area-item${aberta ? ' open' : ''}${x.visivel === false ? ' is-off' : ''}" data-i="${i}">
+        <div class="area-head">
+          <button type="button" class="area-toggle" aria-expanded="${aberta}">
+            <span class="area-ico">${iconeSvg('estrela')}</span>
+            <span class="area-num">${String(i + 1).padStart(2, '0')}</span>
+            <span class="area-name">${esc(x.titulo || 'Promoção sem nome')}</span>
+            <span class="area-count">${esc(x.destaque || '')}</span>
+            <span class="area-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="area-ctrls">
+            <label class="switch" title="Mostrar esta promoção no site"><input type="checkbox" data-act="vis"${x.visivel === false ? '' : ' checked'}><span class="slider"></span></label>
+            <button type="button" class="area-btn" data-act="up" title="Subir"${i === 0 ? ' disabled' : ''}>↑</button>
+            <button type="button" class="area-btn" data-act="down" title="Descer"${i === n - 1 ? ' disabled' : ''}>↓</button>
+            <button type="button" class="area-btn danger" data-act="del" title="Apagar promoção">✕</button>
+          </div>
+        </div>
+        <div class="area-body"${aberta ? '' : ' hidden'}>
+          <div class="area-grid">
+            ${CAMPOS_PROMO.map(c => {
+              const id = `pr-${i}-${c.k}`;
+              const ctl = c.tipo === 'area'
+                ? `<textarea id="${id}" rows="${c.linhas || 3}" data-pk="${c.k}"></textarea>`
+                : `<input type="text" id="${id}" data-pk="${c.k}">`;
+              return `<div class="config-field${c.meio ? ' half' : ''}"><label for="${id}">${c.rotulo}</label>${ctl}</div>`;
+            }).join('')}
+            <div class="config-field">
+              <label>Foto <small>(opcional — sem foto, o cartão mostra uma estrela no fundo marsala)</small></label>
+              <div class="token-row">
+                <button type="button" class="prod-photo${x.foto ? ' has-photo' : ''}" title="Escolher foto">
+                  ${x.foto ? `<img src="${esc(x.foto)}" alt="">` : iconeSvg('estrela')}
+                  <span>${x.foto ? 'Trocar foto' : 'Foto'}</span>
+                </button>
+                <input type="file" accept="image/*" hidden>
+                ${x.foto ? '<button type="button" class="btn btn-outline-sm" data-act="semfoto" style="align-self: center">Tirar a foto</button>' : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }).join('') : '<p class="area-empty">Nenhuma promoção. Clique em <strong>＋ Adicionar promoção</strong>.</p>';
+
+    box.querySelectorAll('.area-item').forEach(item => {
+      const i = +item.dataset.i;
+      const x = itens[i];
+      item.querySelectorAll('[data-pk]').forEach(f => {
+        f.value = x[f.dataset.pk] || '';
+        f.addEventListener('input', () => {
+          x[f.dataset.pk] = f.value.trim();
+          if (f.dataset.pk === 'titulo') item.querySelector('.area-name').textContent = x.titulo || 'Promoção sem nome';
+          if (f.dataset.pk === 'destaque') item.querySelector('.area-count').textContent = x.destaque || '';
+          atualizar();
+        });
+      });
+      item.querySelector('.area-toggle').addEventListener('click', () => {
+        const abrir = !promosAbertas.has(x);
+        if (abrir) promosAbertas.add(x); else promosAbertas.delete(x);
+        item.classList.toggle('open', abrir);
+        item.querySelector('.area-body').hidden = !abrir;
+        item.querySelector('.area-toggle').setAttribute('aria-expanded', abrir);
+      });
+      item.querySelector('[data-act="vis"]').addEventListener('change', e => {
+        x.visivel = e.target.checked;
+        item.classList.toggle('is-off', !x.visivel);
+        atualizar();
+      });
+      item.querySelectorAll('.area-btn').forEach(b => b.addEventListener('click', () => {
+        const act = b.dataset.act;
+        if (act === 'up' && i > 0) itens.splice(i - 1, 0, itens.splice(i, 1)[0]);
+        if (act === 'down' && i < itens.length - 1) itens.splice(i + 1, 0, itens.splice(i, 1)[0]);
+        if (act === 'del') {
+          if (!confirm(`Apagar a promoção "${x.titulo || 'sem nome'}"?`)) return;
+          itens.splice(i, 1);
+          promosAbertas.delete(x);
+        }
+        renderPromos();
+        atualizar();
+      }));
+      const arquivo = item.querySelector('input[type="file"]');
+      item.querySelector('.prod-photo').addEventListener('click', () => arquivo.click());
+      arquivo.addEventListener('change', async () => {
+        const f = arquivo.files[0];
+        if (!f || !f.type.startsWith('image/')) return;
+        const dados = await comprimirFoto(f);
+        if (!dados) { status('Não consegui ler essa imagem. Tente outra foto.', 'err'); return; }
+        x.foto = dados;
+        renderPromos();
+        atualizar();
+      });
+      const semFoto = item.querySelector('[data-act="semfoto"]');
+      if (semFoto) semFoto.addEventListener('click', () => { x.foto = ''; renderPromos(); atualizar(); });
+    });
+  }
+
+  $('stAddPromo').addEventListener('click', () => {
+    const x = { titulo: '', texto: '', destaque: '', validade: '', foto: '', botao: 'Quero aproveitar', visivel: true };
+    edits.promocoes.itens.push(x);
+    promosAbertas.add(x);
+    renderPromos();
+    atualizar();
+    const ult = $('stPromos').lastElementChild;
+    if (ult) { ult.scrollIntoView({ behavior: 'smooth', block: 'center' }); const t = ult.querySelector('[data-pk="titulo"]'); if (t) t.focus(); }
+    status('✦ Promoção adicionada no fim da lista — preencha e depois salve a prévia ou publique.', 'ok');
+  });
+
   // ===== RESUMO E PENDÊNCIAS =====
   function telefoneBonito(d) {
     const n = String(d || '').replace(/^55/, '');
@@ -367,6 +491,13 @@
     const salvo = JSON.stringify(preview || published);
     const sujo = JSON.stringify(edits) !== salvo;
     const noSite = JSON.stringify(edits) !== JSON.stringify(published);
+    const pm = edits.promocoes;
+    const promosNoAr = pm.visivel === true ? pm.itens.filter(x => x.visivel !== false && String(x.titulo || '').trim()).length : 0;
+    $('stPromoNota').innerHTML = promosNoAr
+      ? `Do jeito que está: <strong>${promosNoAr} promoç${promosNoAr === 1 ? 'ão' : 'ões'} no site</strong>.`
+      : (pm.visivel === true
+        ? 'Do jeito que está: <strong>a seção não aparece</strong> — ligue pelo menos uma promoção (com nome).'
+        : 'Do jeito que está: <strong>a seção não aparece</strong> no site.');
     $('stPending').textContent = sujo ? 'Alterações não salvas'
       : (noSite ? 'Prévia salva · ainda não publicada' : 'Tudo publicado');
     $('stActionsBar').classList.toggle('dirty', sujo);
@@ -384,6 +515,7 @@
     if (w.length < 12 || w.length > 13) return 'Confira o WhatsApp: use 55 + DDD + número, só números (ex.: 5541997117882).';
     if (edits.areas.some(a => !String(a.nome || '').trim())) return 'Toda área precisa de um nome.';
     if (edits.produtos.itens.some(x => !String(x.nome || '').trim())) return 'Todo produto precisa de um nome (ou remova o que ficou em branco).';
+    if (edits.promocoes.itens.some(x => x.visivel !== false && !String(x.titulo || '').trim())) return 'Toda promoção ligada precisa de um nome (ou desligue / apague a que ficou em branco).';
     return '';
   }
 
@@ -407,6 +539,8 @@
     renderAreas();
     renderCategorias();
     renderProdutos();
+    promosAbertas.clear();
+    renderPromos();
     atualizar();
     status('Alterações do Studio descartadas.', 'ok');
   });
@@ -441,6 +575,16 @@
         if (!pf.ok) throw new Error(`Erro ao enviar a foto de "${x.nome}" (HTTP ${pf.status}).`);
         x.foto = caminho;
       }
+      // Fotos novas de promoções: mesmo caminho, em img/studio/promocoes/
+      for (const [i, x] of edits.promocoes.itens.entries()) {
+        if (!String(x.foto || '').startsWith('data:')) continue;
+        status(`Enviando a foto da promoção "${x.titulo || i + 1}"…`);
+        const caminho = `img/studio/promocoes/promo-${Date.now().toString(36)}-${i}.jpg`;
+        const uf = `https://api.github.com/repos/${REPO}/contents/${caminho}`;
+        const pf = await fetch(uf, { method: 'PUT', headers, body: JSON.stringify({ message: `Painel: foto da promoção "${x.titulo}"`, content: x.foto.split(',')[1] }) });
+        if (!pf.ok) throw new Error(`Erro ao enviar a foto da promoção "${x.titulo}" (HTTP ${pf.status}).`);
+        x.foto = caminho;
+      }
       status('Enviando o Studio para o site…');
       const g = await fetch(url, { headers });
       if (g.status === 401) throw new Error('Token inválido ou sem permissão.');
@@ -462,6 +606,7 @@
       preview = null;
       published = clone(edits);
       renderProdutos();
+      renderPromos();
       atualizar();
       status('✦ Studio publicado! Em cerca de 1 a 2 minutos o site já abre com as alterações.', 'ok');
     } catch (err) {
@@ -476,5 +621,6 @@
   renderAreas();
   renderCategorias();
   renderProdutos();
+  renderPromos();
   atualizar();
 })();
